@@ -1,22 +1,21 @@
 """Pump.fun Paper Sprint bot v1 (u-azazex): selective launch sniper with
-traction filter and trailing exit.
+a traction filter and a trailing exit.
 
-Design, from the lessons of the previous sprint on the same template
-(Pilot 4, u-bryanphan, same dev dataset): on the dev window the kit's
-momentum pilot lost -9.61 SOL and reversion -3.90 SOL, while a launch
-sniper lost only -0.40 SOL — nearly every coin rugs, so the edge is not
-in riding winners but in buying few, cheap, filtered launches and
-leaving fast. The v1 loss there was almost entirely fee drag (~0.5 SOL
-over ~350 coins at 0.1 SOL a stake): gross edge near zero. This bot
-therefore attacks the fee drag directly instead of chasing bigger
-winners:
+Why this shape, from the previous sprint on the same template (Pilot 4,
+u-bryanphan, identical dev dataset): the kit momentum pilot lost -9.61
+SOL and reversion -3.90 SOL, while a launch sniper lost only -0.40 SOL.
+Nearly every coin rugs, so the edge is not in riding winners — it is in
+buying few, cheap, filtered launches and leaving fast. The v1 loss in
+that sprint was almost entirely fee drag (~0.5 SOL over ~350 coins at a
+0.1 SOL stake): gross edge near zero. This bot therefore attacks the fee
+drag directly instead of chasing bigger winners:
 
 1. TIGHTER ENTRY. A launch is bought only after at least one slot of
-   tape (age 1-3), only if the tape shows real demand: at least 3
-   distinct non-creator buyers, at most 4, no non-creator sell yet,
-   the creator's own buy at most 1 SOL, the creator has not sold,
-   real SOL reserve 0.3-30, and the price sits at least 10% above its
-   launch price (virtual quote reserves at decision >= 110% of create).
+   tape (age 1-3), only if the tape already shows real demand: at least
+   3 distinct non-creator buyers, at most 4, no non-creator sell yet,
+   the creator's own buy at most 1 SOL, the creator has not sold, real
+   SOL reserve 0.3-30, and the price sits at least 10% above its launch
+   price (virtual quote reserves at decision >= 110% of create).
    Launches already being dumped in their first slots are skipped
    outright.
 2. SMALL, FLAT STAKE. 0.12 SOL per coin, one buy per coin, at most 5
@@ -110,6 +109,7 @@ def sell_value(tokens, vq, vt):
         return 0
     q = (tokens * vq) // (vt + tokens)
     return q - (q * FEE_BPS + BPS - 1) // BPS
+
 
 
 def on_batch(state, batch):
